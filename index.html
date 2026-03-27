@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>CR7 Store GOD</title>
+
+<style>
+* {margin:0; padding:0; box-sizing:border-box; font-family:sans-serif;}
+
+body {
+    background: linear-gradient(135deg, #111, #333);
+    color: white;
+    transition: 0.3s;
+}
+
+.light {
+    background: #f4f4f4;
+    color: black;
+}
+
+/* HEADER */
+header {
+    padding: 20px;
+    text-align: center;
+    backdrop-filter: blur(10px);
+}
+
+/* BOTON DARK MODE */
+.toggle {
+    position: fixed;
+    top: 10px;
+    left: 10px;
+    padding: 10px;
+    cursor: pointer;
+}
+
+/* PRODUCTOS */
+.container {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.producto {
+    background: rgba(255,255,255,0.1);
+    backdrop-filter: blur(10px);
+    margin: 15px;
+    padding: 15px;
+    border-radius: 20px;
+    width: 250px;
+    text-align: center;
+    transition: 0.3s;
+}
+
+.producto:hover {
+    transform: scale(1.05);
+}
+
+button {
+    margin-top: 10px;
+    padding: 10px;
+    border: none;
+    cursor: pointer;
+    border-radius: 10px;
+}
+
+/* CARRITO */
+#carrito {
+    position: fixed;
+    right: 0;
+    top: 0;
+    width: 300px;
+    height: 100%;
+    background: rgba(0,0,0,0.8);
+    padding: 20px;
+    overflow-y: auto;
+}
+
+/* NOTIFICACION */
+#noti {
+    position: fixed;
+    bottom: 20px;
+    left: 20px;
+    background: gold;
+    color: black;
+    padding: 10px;
+    border-radius: 10px;
+    display: none;
+}
+
+/* CHECKOUT */
+#checkout {
+    margin-top: 20px;
+    padding: 10px;
+    background: gold;
+    color: black;
+    text-align: center;
+    cursor: pointer;
+}
+</style>
+</head>
+
+<body>
+
+<button class="toggle" onclick="modo()">🌙</button>
+
+<header>
+    <h1>CR7 STORE ⚡</h1>
+    <p>Modo Dios activado</p>
+</header>
+
+<div class="container" id="productos"></div>
+
+<div id="carrito">
+    <h2>🛒 Carrito</h2>
+    <div id="lista"></div>
+    <h3>Total: $<span id="total">0</span></h3>
+    <div id="checkout" onclick="comprar()">Finalizar compra</div>
+</div>
+
+<div id="noti"></div>
+
+<script>
+const productos = [
+    {nombre:"Perfume CR7", precio:50},
+    {nombre:"Camiseta CR7", precio:30},
+    {nombre:"Botines CR7", precio:120},
+    {nombre:"Gorra CR7", precio:20}
+];
+
+let carrito = JSON.parse(localStorage.getItem("carrito")) || [];
+
+function mostrar() {
+    let html = "";
+    productos.forEach((p,i)=>{
+        html += `
+        <div class="producto">
+            <h3>${p.nombre}</h3>
+            <p>$${p.precio}</p>
+            <button onclick="add(${i})">Agregar</button>
+        </div>`;
+    });
+    document.getElementById("productos").innerHTML = html;
+}
+
+function add(i){
+    carrito.push(productos[i]);
+    guardar();
+    render();
+    noti("Producto añadido 🔥");
+}
+
+function render(){
+    let lista = "";
+    let total = 0;
+
+    carrito.forEach((p,i)=>{
+        total += p.precio;
+        lista += `${p.nombre} $${p.precio} <button onclick="del(${i})">X</button><br>`;
+    });
+
+    document.getElementById("lista").innerHTML = lista;
+    document.getElementById("total").innerText = total;
+}
+
+function del(i){
+    carrito.splice(i,1);
+    guardar();
+    render();
+}
+
+function guardar(){
+    localStorage.setItem("carrito", JSON.stringify(carrito));
+}
+
+function noti(msg){
+    let n = document.getElementById("noti");
+    n.innerText = msg;
+    n.style.display = "block";
+    setTimeout(()=> n.style.display="none",2000);
+}
+
+function comprar(){
+    if(carrito.length === 0){
+        noti("Carrito vacío ❌");
+        return;
+    }
+
+    let total = carrito.reduce((sum,p)=>sum+p.precio,0);
+    alert("Compra realizada 💳 Total: $" + total);
+
+    carrito = [];
+    guardar();
+    render();
+}
+
+function modo(){
+    document.body.classList.toggle("light");
+}
+
+mostrar();
+render();
+</script>
+
+</body>
+</html>
